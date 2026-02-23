@@ -1,0 +1,38 @@
+package org.example;
+
+import io.nutrient.sdk.Document;
+import io.nutrient.sdk.Vision;
+import io.nutrient.sdk.enums.VlmProvider;
+import io.nutrient.sdk.exceptions.NutrientException;
+import io.nutrient.sdk.settings.ClaudeApiSettings;
+import io.nutrient.sdk.settings.VisionSettings;
+
+import java.io.FileWriter;
+import java.io.IOException;
+
+public class Main {
+
+    public static void main(String[] args) throws NutrientException, IOException {
+        // Open the image file from the project root
+        try (Document document = Document.open("input_photo.png")) {
+            // Configure Claude as the VLM provider
+            VisionSettings visionSettings = document.getSettings().getVisionSettings();
+            visionSettings.setProvider(VlmProvider.Claude);
+
+            // Set the Claude API key (replace with your real key)
+            ClaudeApiSettings claudeSettings = document.getSettings().getClaudeApiSettings();
+            claudeSettings.setApiKey("CLAUDE_API_KEY");
+
+            // Create a Vision instance and generate the description
+            Vision vision = Vision.set(document);
+            String description = vision.describe();
+
+            // Save the description to a text file in the project root
+            try (FileWriter writer = new FileWriter("output.txt")) {
+                writer.write(description);
+            }
+
+            System.out.println("Description generated and saved to output.txt");
+        }
+    }
+}
